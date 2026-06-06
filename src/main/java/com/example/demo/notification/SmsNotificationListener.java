@@ -14,12 +14,20 @@ public class SmsNotificationListener {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void sendSettlementSms(OvertimeSettledEvent event) {
-        LOGGER.info(
-                "SMS notification queued for workerId={}, phone={}, month={}, payout={}",
-                event.getWorkerId(),
-                event.getWorkerPhone(),
-                event.getSettlementMonth(),
-                event.getTotalPayout()
-        );
+        try {
+            LOGGER.info(
+                    "SMS notification queued for workerId={}, phone={}, month={}, payout={}",
+                    event.getWorkerId(),
+                    event.getWorkerPhone(),
+                    event.getSettlementMonth(),
+                    event.getTotalPayout()
+            );
+        } catch (RuntimeException exception) {
+            LOGGER.warn(
+                    "SMS notification failed after settlement commit for workerId={}. Queue retry manually.",
+                    event.getWorkerId(),
+                    exception
+            );
+        }
     }
 }
