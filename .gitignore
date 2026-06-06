@@ -54,7 +54,6 @@ build/
 
 # Local Spring Boot secrets. Create these on your machine only.
 src/main/resources/application-local.properties
-src/main/resources/application-supabase-local.properties
 
 **/npm-debug.log*
 **/yarn-debug.log*

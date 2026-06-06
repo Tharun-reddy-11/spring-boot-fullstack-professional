@@ -27,15 +27,17 @@ Create a local database:
 CREATE DATABASE hrms_db;
 ```
 
-For local development, do not commit your real password. Copy the local example file:
+For local development, keep your real password in this ignored file:
 
-```bash
-copy src\main\resources\application-local.properties.example src\main\resources\application-local.properties
+```text
+src/main/resources/application-local.properties
 ```
 
-Then update only the local file:
+Use:
 
 ```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/hrms_db
+spring.datasource.username=postgres
 spring.datasource.password=your_local_postgres_password
 ```
 
@@ -61,30 +63,6 @@ attendance:active:{workerId}
 
 If Redis is unavailable, clock-in and clock-out still complete. The active workers endpoint returns an empty list instead of failing.
 
-### Supabase PostgreSQL
-
-Supabase can be used as the hosted PostgreSQL database. Use the Supabase connection pooler URL for staging instead of the direct database URL. In the Supabase dashboard, open your project, go to database connection settings, copy the pooler connection string, and convert it to JDBC format.
-
-Use port `6543` for the pooler and require SSL. For local Supabase testing, copy the example file:
-
-```bash
-copy src\main\resources\application-supabase-local.properties.example src\main\resources\application-supabase-local.properties
-```
-
-Then update the local file:
-
-```bash
-spring.datasource.url=jdbc:postgresql://<region>.pooler.supabase.com:6543/postgres?sslmode=require
-spring.datasource.username=postgres.<project_ref>
-spring.datasource.password=<supabase_password>
-```
-
-Use the staging profile when deploying:
-
-```bash
-mvn "-P!build-frontend" spring-boot:run -Dspring-boot.run.profiles=staging
-```
-
 ## Run
 
 ```bash
@@ -99,29 +77,7 @@ http://localhost:8080
 
 ### Run From STS
 
-If running from Spring Tool Suite, set the active profile so STS uses your local credential file:
-
-```text
-Run Configurations > Spring Boot App > DemoApplication > Arguments > VM arguments
-```
-
-For local PostgreSQL:
-
-```text
--Dspring.profiles.active=local
-```
-
-For Supabase:
-
-```text
--Dspring.profiles.active=supabase-local
-```
-
-The log should then show:
-
-```text
-The following profiles are active: local
-```
+Spring Tool Suite can run `DemoApplication` normally. The default config imports `application-local.properties` automatically when that file exists.
 
 ## Build And Test
 
@@ -300,7 +256,7 @@ Status codes used include `400`, `404`, and `409`.
 - LF-202: Redis failures are handled gracefully with timeout config and cache error handling
 - LF-203: Attendance history uses pagination plus `@EntityGraph`
 - LF-204: SMS notification uses `@TransactionalEventListener(AFTER_COMMIT)`
-- LF-205: HikariCP tuning added for local and staging profiles
+- LF-205: HikariCP tuning added for the local PostgreSQL configuration
 
 ## Design Decisions
 
