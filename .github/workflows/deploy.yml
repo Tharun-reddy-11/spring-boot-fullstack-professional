@@ -1,9 +1,8 @@
 name: CICD
 
 on:
-  push:
-    branches: [ main ]
-
+  # Manual only for assignment submission. The original AWS/DockerHub deployment
+  # requires private secrets, so it should not fail automatically on GitHub push.
   workflow_dispatch:
 
 env:
