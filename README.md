@@ -27,12 +27,16 @@ Create a local database:
 CREATE DATABASE hrms_db;
 ```
 
-Update `src/main/resources/application.properties` if your local credentials differ:
+For local development, do not commit your real password. Copy the local example file:
+
+```bash
+copy src\main\resources\application-local.properties.example src\main\resources\application-local.properties
+```
+
+Then update only the local file:
 
 ```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/hrms_db
-spring.datasource.username=postgres
-spring.datasource.password=your_password
+spring.datasource.password=your_local_postgres_password
 ```
 
 Hibernate is configured with:
@@ -61,15 +65,18 @@ If Redis is unavailable, clock-in and clock-out still complete. The active worke
 
 Supabase can be used as the hosted PostgreSQL database. Use the Supabase connection pooler URL for staging instead of the direct database URL. In the Supabase dashboard, open your project, go to database connection settings, copy the pooler connection string, and convert it to JDBC format.
 
-Use port `6543` for the pooler and require SSL:
+Use port `6543` for the pooler and require SSL. For local Supabase testing, copy the example file:
 
 ```bash
-DATABASE_URL=jdbc:postgresql://<region>.pooler.supabase.com:6543/postgres?sslmode=require
-DATABASE_USERNAME=postgres.<project_ref>
-DATABASE_PASSWORD=<supabase_password>
-REDIS_HOST=localhost
-REDIS_PORT=6379
-ALLOWED_ORIGINS=http://localhost:3000
+copy src\main\resources\application-supabase-local.properties.example src\main\resources\application-supabase-local.properties
+```
+
+Then update the local file:
+
+```bash
+spring.datasource.url=jdbc:postgresql://<region>.pooler.supabase.com:6543/postgres?sslmode=require
+spring.datasource.username=postgres.<project_ref>
+spring.datasource.password=<supabase_password>
 ```
 
 Use the staging profile when deploying:
@@ -88,6 +95,32 @@ The backend starts on:
 
 ```text
 http://localhost:8080
+```
+
+### Run From STS
+
+If running from Spring Tool Suite, set the active profile so STS uses your local credential file:
+
+```text
+Run Configurations > Spring Boot App > DemoApplication > Arguments > VM arguments
+```
+
+For local PostgreSQL:
+
+```text
+-Dspring.profiles.active=local
+```
+
+For Supabase:
+
+```text
+-Dspring.profiles.active=supabase-local
+```
+
+The log should then show:
+
+```text
+The following profiles are active: local
 ```
 
 ## Build And Test
